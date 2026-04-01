@@ -1,0 +1,50 @@
+{% extends "auctions/layout.html" %}
+{% block body %}
+
+<h2>{{ listing.title }}</h2>
+<p>{{ listing.description }}</p>
+<p>Precio actual: {{ listing.current_price }}</p>
+<p>Estado: {% if listing.active %}Activa{% else %}Cerrada{% endif %}</p>
+{% if listing.category %}
+    <p>Categoría: {{ listing.category.name }}</p>
+{% endif %}
+{% if listing.image_url %}
+    <img src="{{ listing.image_url }}" alt="{{ listing.title }}" style="max-width: 320px;">
+{% endif %}
+
+{% if user.is_authenticated %}
+    {% if listing.active %}
+        <form action="{% url 'bid' listing.id %}" method="post">
+            {% csrf_token %}
+            <input type="number" step="0.01" min="0.01" name="amount" placeholder="Tu oferta" required>
+            <button type="submit">Ofertar</button>
+        </form>
+    {% endif %}
+
+    <form action="{% url 'comment' listing.id %}" method="post">
+        {% csrf_token %}
+        <input type="text" name="comment" placeholder="Escribe un comentario" required>
+        <button type="submit">Comentar</button>
+    </form>
+
+    <form action="{% url 'toggle_watchlist' listing.id %}" method="post">
+        {% csrf_token %}
+        <button type="submit">
+            {% if is_watching %}Quitar de watchlist{% else %}Agregar a watchlist{% endif %}
+        </button>
+    </form>
+
+    {% if user == listing.owner and listing.active %}
+        <form action="{% url 'close' listing.id %}" method="post">
+            {% csrf_token %}
+            <button type="submit">Cerrar subasta</button>
+        </form>
+    {% endif %}
+{% endif %}
+
+<h3>Comments</h3>
+{% for c in comments %}
+    <p><strong>{{ c.author.username }}</strong>: {{ c.content }}</p>
+    <small>{{ c.timestamp }}</small>
+{% endfor %}
+{% endblock %}

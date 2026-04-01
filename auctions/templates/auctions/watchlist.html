@@ -1,0 +1,12 @@
+{% extends "auctions/layout.html" %}
+ 
+{% block body %}
+
+{% for listing in listings %}
+    <a href="{% url 'listing' listing.id %}">
+        {{ listing.title }}
+    </a><br>
+{% empty %}
+    Tu watchlist está vacía.
+{% endfor %}
+{% endblock %}

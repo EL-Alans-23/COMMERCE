@@ -1,0 +1,10 @@
+{% extends "auctions/layout.html" %}
+{% block body %}
+
+<h2>{{ category.name }}</h2>
+
+{% for l in listings %}
+    <a href="{% url 'listing' l.id %}">{{ l.title }}</a><br>
+{% endfor %}
+
+{% endblock %}
